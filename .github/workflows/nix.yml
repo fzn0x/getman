@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
       - run: nix build --print-build-logs
       - run: ./result/bin/getman --version
       - run: nix build .#getman-desktop --print-build-logs
