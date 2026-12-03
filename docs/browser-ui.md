@@ -136,6 +136,29 @@ tokens with everyone who clones the repository. The file is plain YAML,
 so you can edit it or copy it to another workspace. **Manage presets**
 deletes them.
 
+## Switching the body or auth type
+
+Each body type keeps what you typed in it while the tab is open, so
+switching from **Form** to **Text** and back brings the fields back. A
+type you have not filled yet starts from the current body where the two
+map onto each other:
+
+| From | To | You get |
+| --- | --- | --- |
+| Form | Multipart, or back | The same fields; files stay in Multipart |
+| Form or Multipart | JSON | An object of the fields that are on |
+| A flat JSON object | Form or Multipart | One field per key |
+| Form or Multipart | Text | The fields URL-encoded, as `a=1&b=2`, with the `application/x-www-form-urlencoded` content type |
+| URL-encoded text | Form or Multipart | One field per pair |
+| JSON, XML, Text or GraphQL | Each other | The same text |
+
+Form to Text sends the same body as before, except that a
+`{{variable}}`'s value goes into the text as it is, not URL-encoded.
+
+The auth types work the same way: each brings back what it held, and
+Basic and Digest share the username and password. Only the type that is
+showing is saved to the request file.
+
 ## Response bodies
 
 - **Hex** shows any body as offsets, bytes and ASCII, the first 16 KB at
