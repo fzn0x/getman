@@ -508,7 +508,7 @@
         {:else if tab.requestPane === "body"}
           <BodyPane bind:body={draft.body} {tab} />
         {:else if tab.requestPane === "auth"}
-          <AuthPane bind:auth={draft.auth} path={contextPath(tab)} />
+          <AuthPane bind:auth={draft.auth} path={contextPath(tab)} owner={draft} />
         {:else if tab.requestPane === "scripts"}
           <ScriptsPane bind:scripts={draft.scripts} />
         {:else if tab.requestPane === "checks"}

@@ -504,7 +504,7 @@
           </div>
         {:else if pane === "auth"}
           <div class="stack">
-            <AuthPane bind:auth={draft.auth} path={contextPath(tab)} />
+            <AuthPane bind:auth={draft.auth} path={contextPath(tab)} owner={draft} />
             <p class="muted">
               Credentials go out as metadata, such as <code>authorization</code>. Digest does not
               work with gRPC.

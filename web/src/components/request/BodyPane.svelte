@@ -13,7 +13,8 @@
   const known = $derived(new Set(ws.variables.map((v) => v.name)));
 
   function setType(type: Body["type"]): void {
-    if (type !== body.type) body = convertBody(body, type);
+    // The draft remembers what each type held, so switching back brings it back.
+    if (type !== body.type) body = convertBody(body, type, tab?.draft);
   }
 
   function beautify(): void {

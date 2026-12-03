@@ -116,6 +116,7 @@
         bind:auth={() => draft.auth ?? { type: "inherit" }, (auth: Auth) => (draft.auth = auth)}
         path={root ? null : `${tab.path}/_folder.yaml`}
         {root}
+        owner={draft}
       />
     {:else if tab.pane === "scripts"}
       <ScriptsPane

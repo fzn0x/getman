@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AUTH_TYPES, emptyAuth } from "../../lib/draft";
+  import { AUTH_TYPES, switchAuth } from "../../lib/draft";
   import type { Auth } from "../../lib/types";
   import AsapFields from "./auth/AsapFields.svelte";
   import AwsFields from "./auth/AwsFields.svelte";
@@ -16,14 +16,16 @@
     path?: string | null;
     /** The workspace itself: inheriting means no authentication. */
     root?: boolean;
+    /** The draft the auth belongs to, which remembers what each type held. */
+    owner?: object;
   }
 
-  let { auth = $bindable(), path = null, root = false }: Props = $props();
+  let { auth = $bindable(), path = null, root = false, owner }: Props = $props();
 
   const types = $derived(root ? AUTH_TYPES.filter((t) => t.type !== "inherit") : AUTH_TYPES);
 
   function setType(type: Auth["type"]): void {
-    if (type !== auth.type) auth = emptyAuth(type);
+    if (type !== auth.type) auth = switchAuth(auth, type, owner);
   }
 </script>
 
