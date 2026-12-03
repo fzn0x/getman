@@ -6,6 +6,8 @@ All notable changes to Getman are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-03
+
 ### Added
 
 - Paste several rows into a table at once. Lines pasted into a name cell
@@ -420,7 +422,8 @@ browser UI on `127.0.0.1`, in a terminal UI or run in CI with
 files; checks and captures; JavaScript scripts with the `gm` API (and a
 `pm` alias); import from Postman and cURL, and export as code.
 
-[Unreleased]: https://github.com/fzn0x/getman/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/fzn0x/getman/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/fzn0x/getman/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/fzn0x/getman/compare/v0.3.4...v0.4.0
 [0.3.4]: https://github.com/fzn0x/getman/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/fzn0x/getman/compare/v0.3.2...v0.3.3
