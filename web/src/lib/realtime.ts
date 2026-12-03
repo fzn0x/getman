@@ -3,6 +3,7 @@
 // them. Everything here is plain logic; the connections themselves live in
 // realtime.svelte.ts.
 
+import { formatJson } from "./format";
 import type {
   Draft,
   Header,
@@ -326,7 +327,7 @@ export function readable(message: StreamMessage): { text: string; json: boolean 
   const trimmed = message.data.trim();
   if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
     try {
-      return { text: JSON.stringify(JSON.parse(trimmed), null, 2), json: true };
+      return { text: formatJson(trimmed, 2), json: true };
     } catch {
       // Not JSON after all.
     }
