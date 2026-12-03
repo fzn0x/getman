@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
+  import { parseRows, pastedRows, rowsText } from "../../lib/rows";
   import type { KeyValue } from "../../lib/types";
   import Icon from "../Icon.svelte";
   import HeaderPresets from "./HeaderPresets.svelte";
@@ -66,25 +67,36 @@
     input?.setSelectionRange(value.length, value.length);
   }
 
+  /**
+   * Fills rows from text pasted into a name cell: the first row takes the
+   * place of row `index` and the others follow it. Without an index (the
+   * row for adding) they all go at the end.
+   */
+  function paste(event: ClipboardEvent, index: number | null): void {
+    const pasted = pastedRows(event.clipboardData?.getData("text/plain") ?? "");
+    if (!pasted) return;
+    event.preventDefault();
+    const row = index === null ? undefined : rows[index];
+    if (index === null || !row) {
+      onChange([...rows, ...pasted]);
+      return;
+    }
+    const [first, ...rest] = pasted;
+    onChange([
+      ...rows.slice(0, index),
+      { ...row, name: first?.name ?? "", value: first?.value ?? "" },
+      ...rest,
+      ...rows.slice(index + 1),
+    ]);
+  }
+
   function openBulk(): void {
-    bulkText = rows
-      .map((row) => `${row.enabled === false ? "# " : ""}${row.name}: ${row.value}`)
-      .join("\n");
+    bulkText = rowsText(rows);
     bulkMode = true;
   }
 
   function closeBulk(): void {
-    const next: KeyValue[] = [];
-    for (const raw of bulkText.split("\n")) {
-      if (raw.trim() === "") continue;
-      const disabled = raw.trimStart().startsWith("#");
-      const line = disabled ? raw.trimStart().slice(1).trimStart() : raw;
-      const colon = line.indexOf(":");
-      const name = (colon < 0 ? line : line.slice(0, colon)).trim();
-      const value = colon < 0 ? "" : line.slice(colon + 1).trim();
-      next.push({ name, value, enabled: !disabled });
-    }
-    onChange(next);
+    onChange(parseRows(bulkText));
     bulkMode = false;
   }
 </script>
@@ -98,8 +110,8 @@
       aria-label="{label}, one per line as name: value"
       spellcheck="false"></textarea>
     <p class="help">
-      One per line as <code>name: value</code>. Start a line with <code>#</code> to keep it but switch
-      it off.
+      One per line as <code>name: value</code> or <code>name=value</code>, or with a tab between
+      them. Start a line with <code>#</code> to keep it but switch it off.
     </p>
   {:else}
     <div class="grid" class:toggles role="table" aria-label={label}>
@@ -122,7 +134,7 @@
               />
             </span>
           {/if}
-          <span role="cell">
+          <span role="cell" onpaste={fixedNames ? undefined : (event) => paste(event, i)}>
             <VarInput
               value={row.name}
               onValue={(value) => edit(i, "name", value)}
@@ -160,7 +172,7 @@
       {#if !fixedNames}
         <div class="row ghost" role="row">
           {#if toggles}<span role="cell"></span>{/if}
-          <span role="cell">
+          <span role="cell" onpaste={(event) => paste(event, null)}>
             <input
               class="input mono"
               value=""
