@@ -1,6 +1,6 @@
 <script lang="ts">
   import { BODY_TYPES, convertBody } from "../../lib/draft";
-  import { prettyJson } from "../../lib/format";
+  import { formatJson } from "../../lib/format";
   import { notify, ws, type RequestTab } from "../../lib/store.svelte";
   import type { Body, FormField } from "../../lib/types";
   import Editor from "../Editor.svelte";
@@ -16,30 +16,16 @@
     if (type !== body.type) body = convertBody(body, type);
   }
 
-  function beautify(): void {
+  /** Indents the JSON body, or puts it on one line, keeping its variables and numbers. */
+  function reformat(indent: number): void {
     if (body.type !== "json") return;
     try {
-      // Variables such as {{id}} are not JSON; stand them in for parsing.
-      const holders: string[] = [];
-      const masked = body.content.replace(/\{\{[^{}]+\}\}/g, (match) => {
-        holders.push(match);
-        return `"__gm_var_${holders.length - 1}__"`;
-      });
-      let pretty = prettyJson(masked);
-      if (pretty === masked) JSON.parse(masked);
-      pretty = pretty.replace(/"__gm_var_(\d+)__"/g, (_, i: string) => holders[Number(i)] ?? "");
-      body.content = pretty;
+      body.content = formatJson(body.content, indent);
     } catch {
-      notify("The body is not valid JSON, so it cannot be formatted.", "error");
-    }
-  }
-
-  function minify(): void {
-    if (body.type !== "json") return;
-    try {
-      body.content = JSON.stringify(JSON.parse(body.content));
-    } catch {
-      notify("The body is not valid JSON, so it cannot be minified.", "error");
+      notify(
+        `The body is not valid JSON, so it cannot be ${indent > 0 ? "formatted" : "minified"}.`,
+        "error",
+      );
     }
   }
 
@@ -71,8 +57,8 @@
     {:else if body.type === "json"}
       <div class="toolbar">
         <span class="muted">Sent as <code>application/json</code></span>
-        <button class="btn quiet" onclick={beautify}>Beautify</button>
-        <button class="btn quiet" onclick={minify}>Minify</button>
+        <button class="btn quiet" onclick={() => reformat(2)}>Beautify</button>
+        <button class="btn quiet" onclick={() => reformat(0)}>Minify</button>
       </div>
       <div class="editor-box">
         <Editor bind:value={body.content} language="json" lint {known} label="JSON body" />

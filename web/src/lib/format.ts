@@ -75,10 +75,101 @@ export function bodyKind(contentType: string | undefined, payload: Payload): Bod
 /** Indents JSON for reading; leaves anything else as it is. */
 export function prettyJson(text: string): string {
   try {
-    return JSON.stringify(JSON.parse(text), null, 2);
+    return formatJson(text, 2);
   } catch {
     return text;
   }
+}
+
+// A JSON body may hold `{{variables}}` where a value goes, as in
+// `{"id": {{id}}}`, which JSON itself does not allow; inside a string a
+// variable is ordinary text. Formatting changes only the white space, so
+// numbers such as 9007199254740993 or 1.50 stay as written, which
+// `JSON.parse` would not keep.
+
+/** Where each `{{variable}}` outside a JSON string starts and ends. */
+function jsonVars(text: string): [number, number][] {
+  const found: [number, number][] = [];
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      i = stringEnd(text, i);
+    } else if (c === "{" && text[i + 1] === "{" && text[i + 2] !== "{") {
+      const close = text.indexOf("}}", i + 2);
+      if (close < 0) break;
+      found.push([i, close + 2]);
+      i = close + 1;
+    }
+  }
+  return found;
+}
+
+/** The index of the quote that closes the string opening at `start`. */
+function stringEnd(text: string, start: number): number {
+  let i = start + 1;
+  while (i < text.length && text[i] !== '"') i += text[i] === "\\" ? 2 : 1;
+  return i;
+}
+
+/**
+ * The text with each variable outside a string replaced by a string of
+ * the same length, so it can be checked as JSON and its errors keep their
+ * positions.
+ */
+export function blankJsonVars(text: string): string {
+  let out = "";
+  let at = 0;
+  for (const [start, end] of jsonVars(text)) {
+    out += `${text.slice(at, start)}"${"_".repeat(end - start - 2)}"`;
+    at = end;
+  }
+  return out + text.slice(at);
+}
+
+/**
+ * Formats JSON, with `indent` spaces or, with 0, on one line. Strings,
+ * numbers and `{{variables}}` are kept as written. Throws when the text
+ * is not JSON.
+ */
+export function formatJson(text: string, indent: number): string {
+  JSON.parse(blankJsonVars(text));
+  const vars = new Map(jsonVars(text));
+  let out = "";
+  let depth = 0;
+  const line = () => (indent > 0 ? `\n${" ".repeat(indent * depth)}` : "");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i] ?? "";
+    const varEnd = vars.get(i);
+    if (varEnd !== undefined) {
+      out += text.slice(i, varEnd);
+      i = varEnd - 1;
+    } else if (c === '"') {
+      const end = stringEnd(text, i);
+      out += text.slice(i, end + 1);
+      i = end;
+    } else if (c === "{" || c === "[") {
+      const close = c === "{" ? "}" : "]";
+      let next = i + 1;
+      while (/\s/.test(text[next] ?? "")) next++;
+      if (text[next] === close) {
+        out += c + close;
+        i = next;
+      } else {
+        depth++;
+        out += c + line();
+      }
+    } else if (c === "}" || c === "]") {
+      depth--;
+      out += line() + c;
+    } else if (c === ",") {
+      out += `,${line()}`;
+    } else if (c === ":") {
+      out += indent > 0 ? ": " : ":";
+    } else if (!/\s/.test(c)) {
+      out += c;
+    }
+  }
+  return out;
 }
 
 export function statusClass(status: number): "ok" | "redirect" | "client" | "server" | "info" {
