@@ -317,6 +317,25 @@ function memoryOf(owner: object): Map<string, Body | Auth> {
   return memory;
 }
 
+/**
+ * Switches auth to another type. Basic and Digest take each other's
+ * username and password; any other type brings back what it held when it
+ * was last left in this draft.
+ */
+export function switchAuth(auth: Auth, type: Auth["type"], owner?: object): Auth {
+  if (type === auth.type) return auth;
+  const memory = owner ? memoryOf(owner) : null;
+  memory?.set(`auth:${auth.type}`, clone(auth));
+  if (
+    (auth.type === "basic" || auth.type === "digest") &&
+    (type === "basic" || type === "digest")
+  ) {
+    return { type, username: auth.username, password: auth.password };
+  }
+  const kept = memory?.get(`auth:${type}`) as Auth | undefined;
+  return kept ? clone(kept) : emptyAuth(type);
+}
+
 export const BODY_TYPES: { type: Body["type"]; label: string }[] = [
   { type: "none", label: "None" },
   { type: "json", label: "JSON" },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { convertBody, FORM_CONTENT_TYPE } from "./draft";
-import type { Body } from "./types";
+import { convertBody, FORM_CONTENT_TYPE, switchAuth } from "./draft";
+import type { Auth, Body } from "./types";
 
 const form: Body = {
   type: "form",
@@ -157,5 +157,31 @@ describe("convertBody in a draft", () => {
     if (back.type === "form" && back.fields[0]) back.fields[0].value = "changed";
     const again = convertBody({ type: "text", content: "" }, "form", draft);
     expect(again).toEqual(form);
+  });
+});
+
+describe("switchAuth", () => {
+  it("brings back what a type held", () => {
+    const draft = {};
+    const bearer: Auth = { type: "bearer", token: "abc" };
+    expect(switchAuth(bearer, "api_key", draft)).toMatchObject({ type: "api_key", value: "" });
+    expect(switchAuth({ type: "none" }, "bearer", draft)).toEqual(bearer);
+  });
+
+  it("shares the username and password between Basic and Digest", () => {
+    const basic: Auth = { type: "basic", username: "ana", password: "{{password}}" };
+    expect(switchAuth(basic, "digest", {})).toEqual({
+      type: "digest",
+      username: "ana",
+      password: "{{password}}",
+    });
+  });
+
+  it("starts empty without a draft to remember in", () => {
+    expect(switchAuth({ type: "bearer", token: "abc" }, "basic")).toEqual({
+      type: "basic",
+      username: "",
+      password: "",
+    });
   });
 });
