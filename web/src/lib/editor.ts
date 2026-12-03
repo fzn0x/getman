@@ -23,7 +23,7 @@ import {
   indentOnInput,
   syntaxHighlighting,
 } from "@codemirror/language";
-import { linter } from "@codemirror/lint";
+import { type Diagnostic, linter } from "@codemirror/lint";
 import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
 import { EditorState, type Extension } from "@codemirror/state";
 import {
@@ -43,6 +43,7 @@ import {
 } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 import { trimUrl, URL_PATTERN } from "./bytes";
+import { blankJsonVars } from "./format";
 import { iconPath, type IconName } from "./icons";
 import { shownValue } from "./variables";
 
@@ -65,10 +66,23 @@ function domIcon(name: IconName): HTMLElement {
 
 export type EditorLanguage = "json" | "javascript" | "xml" | "html" | "css" | "text";
 
+const parseJson = jsonParseLinter();
+
+/**
+ * Checks JSON with each `{{variable}}` outside a string standing for a
+ * value, as Getman sends it. The stand-ins keep their length, so errors
+ * point at the right place.
+ */
+function lintJson(view: EditorView): Diagnostic[] {
+  const doc = blankJsonVars(view.state.doc.toString());
+  // The parse linter reads only the view's document.
+  return parseJson({ state: EditorState.create({ doc }) } as EditorView);
+}
+
 export function languageExtension(language: EditorLanguage, lint: boolean): Extension {
   switch (language) {
     case "json":
-      return lint ? [json(), linter(jsonParseLinter(), { delay: 400 })] : json();
+      return lint ? [json(), linter(lintJson, { delay: 400 })] : json();
     case "javascript":
       return javascript();
     case "xml":
