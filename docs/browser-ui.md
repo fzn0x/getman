@@ -120,6 +120,11 @@ scope it comes from; pointing works in the URL bar and the body and
 script editors too. Values the environment marks secret show as dots
 until you choose **Reveal**.
 
+A JSON body can hold a variable where a value goes, as in
+`{"id": {{id}}}`. The editor checks the body with each such variable
+standing for a value, and **Beautify** and **Minify** keep variables,
+strings and numbers as written: they change only the white space.
+
 ## Header presets
 
 The **Presets** menu beside **Bulk edit** on a Headers tab adds a set of
@@ -140,6 +145,9 @@ deletes them.
 
 - **Hex** shows any body as offsets, bytes and ASCII, the first 16 KB at
   once and more on request. Binary bodies open in it.
+- **Pretty** indents JSON without reading its values, so a number such
+  as the ID `9007199254740993` shows as the server sent it, past what a
+  JavaScript number can hold.
 - Web addresses in the Pretty and Raw views are underlined; click one to
   open it in a new tab.
 - **Find** (or <kbd>Ctrl</kbd> <kbd>F</kbd> in the body) searches with
