@@ -109,6 +109,26 @@ as a new tab with the response it got; send it to run it again.
 History keeps the last 200 requests in `.getman/`. **Clear history**
 deletes them and their responses.
 
+## Pasting rows
+
+The Params, Headers, form body, folder header and variable tables take
+several rows in one paste. Paste lines into a name cell, such as headers
+or form fields copied from the browser's dev tools, API docs or a
+spreadsheet, and each line becomes a row:
+
+```text
+Accept: application/json
+X-Request-Id: {{id}}
+page=2
+```
+
+A line splits at its first `:` or `=`, or at a tab. Pasted into an
+existing row, the first line takes that row's place and the others
+follow it; pasted into the empty row at the bottom, they are added at
+the end. A single line with a name and a value splits too, and a plain
+name or a URL pastes as it is. **Bulk edit** reads the same forms, and
+a line starting with `#` is kept but switched off.
+
 ## Variables in tables
 
 The Params, Headers, form body, folder header and variable tables mark
