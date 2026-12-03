@@ -6,6 +6,42 @@ All notable changes to Getman are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-03
+
+### Added
+
+- Paste several rows into a table at once. Lines pasted into a name cell
+  of the Params, Headers, form body, folder header or variable tables
+  become one row each, and a single `name: value` line splits into the
+  name and the value. **Bulk edit** also reads `name=value` lines and a
+  tab between name and value. See
+  [Pasting rows](docs/browser-ui.md#pasting-rows).
+
+### Changed
+
+- `url` moves to 2.5.9 and `cookie` to 0.18.3, which clears
+  RUSTSEC-2026-0592 and RUSTSEC-2026-0594. `pin-project-lite` moves to
+  0.2.19, since 0.2.17 was yanked.
+- The README, the docs and the landing page give 0.4.0's sizes and
+  start-up times, list the phone apps, and say `getman-bin` is not on the
+  AUR yet.
+
+### Fixed
+
+- Switching a request's body type no longer drops what was typed. Each
+  body type and auth type keeps its content while the tab is open, so
+  Form to Text and back brings the fields back. A type not filled yet
+  starts from the current body: Form and Multipart share their fields,
+  and fields become a JSON object or URL-encoded text, and back again.
+  Basic and Digest share the username and password. See
+  [Switching the body or auth type](docs/browser-ui.md#switching-the-body-or-auth-type).
+- **Beautify** and **Minify** work on JSON bodies with `{{variables}}`,
+  inside strings or where a value goes, and the JSON editor no longer
+  marks a bare `{{id}}` as an error.
+- Formatting JSON keeps numbers as written. Beautify, Minify, the
+  response's Pretty view and live messages showed `9007199254740993` as
+  `9007199254740992` and `1.50` as `1.5`.
+
 ## [0.4.0] - 2026-11-15
 
 ### Added
@@ -386,7 +422,8 @@ browser UI on `127.0.0.1`, in a terminal UI or run in CI with
 files; checks and captures; JavaScript scripts with the `gm` API (and a
 `pm` alias); import from Postman and cURL, and export as code.
 
-[Unreleased]: https://github.com/fzn0x/getman/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/fzn0x/getman/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/fzn0x/getman/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/fzn0x/getman/compare/v0.3.4...v0.4.0
 [0.3.4]: https://github.com/fzn0x/getman/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/fzn0x/getman/compare/v0.3.2...v0.3.3
