@@ -15,7 +15,7 @@ cask "getman-desktop" do
   end
 
   # The app updates itself, and `brew upgrade` updates it too.
-  depends_on macos: ">= :high_sierra"
+  depends_on :macos
 
   app "Getman.app"
 
