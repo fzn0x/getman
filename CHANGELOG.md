@@ -6,6 +6,20 @@ All notable changes to Getman are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-10
+
+### Changed
+
+- `serde_json` moves to 1.0.157, which clears RUSTSEC-2026-0649 and
+  RUSTSEC-2026-0650, and `serde` to 1.0.230, since 1.0.229 was yanked,
+  by @ottnorml. `ecdsa` moves to 0.17.1, since 0.17.0 was yanked.
+
+### Fixed
+
+- The `getman-desktop` Homebrew cask installs with current Homebrew,
+  which refuses its old `depends_on macos: ">= :high_sierra"` line. It
+  now says `depends_on :macos`, by @ottnorml.
+
 ## [0.4.1] - 2026-12-03
 
 ### Added
@@ -422,7 +436,8 @@ browser UI on `127.0.0.1`, in a terminal UI or run in CI with
 files; checks and captures; JavaScript scripts with the `gm` API (and a
 `pm` alias); import from Postman and cURL, and export as code.
 
-[Unreleased]: https://github.com/fzn0x/getman/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/fzn0x/getman/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/fzn0x/getman/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/fzn0x/getman/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/fzn0x/getman/compare/v0.3.4...v0.4.0
 [0.3.4]: https://github.com/fzn0x/getman/compare/v0.3.3...v0.3.4

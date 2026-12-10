@@ -6,7 +6,7 @@ members = ["crates/*"]
 default-members = ["crates/getman", "crates/getman-core"]
 
 [workspace.package]
-version = "0.4.1"
+version = "0.4.2"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT OR GPL-3.0-or-later"
