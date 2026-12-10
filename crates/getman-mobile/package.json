@@ -1,6 +1,6 @@
 {
   "name": "getman-mobile",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "The Tauri command line, which builds Getman's Android and iOS apps",
   "license": "MIT OR GPL-3.0-or-later",
