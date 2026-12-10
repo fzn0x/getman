@@ -6,6 +6,18 @@ All notable changes to Getman are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `serde_json` moves to 1.0.157, which clears RUSTSEC-2026-0649 and
+  RUSTSEC-2026-0650, and `serde` to 1.0.230, since 1.0.229 was yanked,
+  by @ottnorml. `ecdsa` moves to 0.17.1, since 0.17.0 was yanked.
+
+### Fixed
+
+- The `getman-desktop` Homebrew cask installs with current Homebrew,
+  which refuses its old `depends_on macos: ">= :high_sierra"` line. It
+  now says `depends_on :macos`, by @ottnorml.
+
 ## [0.4.1] - 2026-12-03
 
 ### Added
