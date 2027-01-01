@@ -438,7 +438,9 @@ fn settle<'js>(
 ) -> Result<(), String> {
     let mut ticks = 0;
     loop {
-        while ctx.execute_pending_job() {}
+        // Each call stops at a job that throws, such as a `queueMicrotask`
+        // callback. The jobs after it still run.
+        while ctx.drain_jobs().is_err() {}
         match tick.call::<_, bool>(()).catch(ctx) {
             Ok(true) => {}
             Ok(false) => break,

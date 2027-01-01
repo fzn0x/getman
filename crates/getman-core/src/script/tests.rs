@@ -376,6 +376,36 @@ fn an_interval_that_is_never_cleared_fails_the_script() {
 }
 
 #[test]
+fn a_microtask_that_throws_does_not_stop_the_ones_after_it() {
+    let output = pre(r"
+        const ran = [];
+        queueMicrotask(() => { ran.push(1); throw new Error('first'); });
+        queueMicrotask(() => { throw new Error('second'); });
+        queueMicrotask(() => ran.push(3));
+        gm.test('the rest ran', async () => {
+            await new Promise((resolve) => setTimeout(resolve, 10));
+            gm.expect(ran).to.eql([1, 3]);
+        });
+    ");
+    assert_all_pass(&output);
+}
+
+#[test]
+fn microtasks_that_never_end_are_stopped() {
+    let host = ScriptHost {
+        timeout: Duration::from_millis(200),
+        ..ScriptHost::default()
+    };
+    let started = Instant::now();
+    run(
+        &host,
+        &script("const again = () => queueMicrotask(again); again();"),
+        &input(Event::PreRequest),
+    );
+    assert!(started.elapsed() < Duration::from_secs(5));
+}
+
+#[test]
 fn crypto_matches_known_vectors() {
     let output = post(
         r#"
