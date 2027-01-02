@@ -6,6 +6,40 @@ All notable changes to Getman are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Ctrl+W closes the open tab in the desktop app, or Cmd+W on a Mac, where
+  it closes the window once no tab is open. A tab with unsaved changes
+  asks first. A browser keeps that key for itself, so Alt+W still does it
+  there. See [Keyboard shortcuts](docs/keyboard-shortcuts.md#anywhere).
+
+### Changed
+
+- A test passes only once it is done. One whose promise never settles, or
+  that was stopped halfway, now fails with `the test did not finish`. See
+  [Tests](docs/scripting-api.md#tests).
+- A script that reaches its time limit always fails. Before, one that
+  caught the limit while it waited, or that kept queueing promises, could
+  go on. Running out of memory after an `await` fails the script too, and
+  `try` no longer catches it. See [Limits](docs/scripting-api.md#limits).
+- `rquickjs` moves to 0.15.0, which clears RUSTSEC-2026-0709, `zbus` to
+  5.19.3, which clears RUSTSEC-2026-0724, RUSTSEC-2026-0740 and
+  RUSTSEC-2026-0752, and `zvariant` to 5.15.3, which clears
+  RUSTSEC-2026-0741. `field-offset` moves to 0.3.8, since 0.3.6 was
+  yanked.
+
+### Fixed
+
+- Closing the Environments tab while it is the one shown asks about
+  unsaved edits instead of dropping them. In a browser, reloading the page
+  warns about them too.
+- Closing a tab with Alt+W keeps the text still being typed in fields such
+  as Subprotocols, and asks about it. It used to be dropped.
+- Shortcuts go by the letter typed, not by where it sits on a QWERTY
+  keyboard. On AZERTY, Alt+Z closed the tab.
+- When a gRPC server closes the connection for lack of a client
+  certificate, the error says to set one on Windows too.
+
 ## [0.4.2] - 2026-12-10
 
 ### Changed
