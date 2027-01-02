@@ -699,13 +699,18 @@ pub(crate) fn header_list(headers: &HeaderMap) -> Vec<Header> {
 /// 1.3 server refuses the client's certificate after the handshake.
 /// Depending on the system and the timing, the client sees the connection
 /// close, before or during the call, the alert the server sent, or a
-/// broken pipe or a reset while it is still writing.
+/// broken pipe, a reset or, on Windows, an abort while it is still writing.
 fn broke_off(closed: bool, reason: &str) -> bool {
     let reason = reason.to_ascii_lowercase();
     closed
-        || ["received fatal alert", "broken pipe", "connection reset"]
-            .iter()
-            .any(|sign| reason.contains(sign))
+        || [
+            "received fatal alert",
+            "broken pipe",
+            "connection reset",
+            "connection aborted",
+        ]
+        .iter()
+        .any(|sign| reason.contains(sign))
 }
 
 /// `reason`, followed by `hint` when the connection broke off.
@@ -766,6 +771,8 @@ mod tests {
             "connection error: received fatal alert: CertificateRequired",
             "connection error: stream closed because of a broken pipe",
             "connection error: Connection reset by peer (os error 54)",
+            // On Windows.
+            "connection error: connection aborted",
         ] {
             assert!(broke_off(false, reason), "{reason}");
         }
