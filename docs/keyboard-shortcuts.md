@@ -12,7 +12,8 @@ learning first.
 The desktop app shows the same UI as the browser, so the same keys work
 in both. Tab and window keys use <kbd>Alt</kbd> because browsers keep
 <kbd>Ctrl</kbd> <kbd>N</kbd>, <kbd>Ctrl</kbd> <kbd>W</kbd> and
-<kbd>Ctrl</kbd> <kbd>Tab</kbd> for themselves. While a dialog is open,
+<kbd>Ctrl</kbd> <kbd>Tab</kbd> for themselves. In the desktop app,
+<kbd>Ctrl</kbd> <kbd>W</kbd> closes the tab too. While a dialog is open,
 such as the command palette, only that dialog's keys work.
 
 ### On a Mac
@@ -31,7 +32,9 @@ note the few keys that differ more than that.
 
 ### Anywhere
 
-These work wherever the focus is, unless the notes say otherwise.
+These work wherever the focus is, unless the notes say otherwise. The one
+exception is the HTML or PDF preview of a response: after a click in it,
+the preview gets the keys until you click outside it.
 
 | Keys | Does | Notes |
 | --- | --- | --- |
@@ -40,7 +43,7 @@ These work wherever the focus is, unless the notes say otherwise.
 | <kbd>Ctrl</kbd> <kbd>S</kbd> | Save the open tab | |
 | <kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>Ctrl</kbd> <kbd>P</kbd> | Open the command palette | See [Command palette](#command-palette) |
 | <kbd>Alt</kbd> <kbd>N</kbd> | New request | |
-| <kbd>Alt</kbd> <kbd>W</kbd> | Close the tab | |
+| <kbd>Alt</kbd> <kbd>W</kbd> | Close the tab | <kbd>Ctrl</kbd> <kbd>W</kbd> does the same in the desktop app, and where the browser lets it through, one tab for each press |
 | <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>T</kbd> | Reopen the tab closed last, with its unsaved changes | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>T</kbd> does the same where the browser lets it through |
 | <kbd>Alt</kbd> <kbd>A</kbd> | Search the open and recently closed tabs | See [Searching tabs](browser-ui.md#searching-tabs) |
 | <kbd>Alt</kbd> <kbd>]</kbd> | Next tab | After the last tab, back to the first |
@@ -234,18 +237,20 @@ Windows and Linux its window has no menu bar.
 | | Hide Getman | <kbd>Cmd</kbd> <kbd>H</kbd> |
 | | Hide Others | <kbd>Cmd</kbd> <kbd>Opt</kbd> <kbd>H</kbd> |
 | | Quit Getman | <kbd>Cmd</kbd> <kbd>Q</kbd> |
-| File | Close Window | <kbd>Cmd</kbd> <kbd>W</kbd> |
+| File | Close Window | <kbd>Cmd</kbd> <kbd>W</kbd>, once no tab is open |
 | Edit | Undo | <kbd>Cmd</kbd> <kbd>Z</kbd> |
 | | Redo | <kbd>Cmd</kbd> <kbd>Shift</kbd> <kbd>Z</kbd> |
 | | Cut, Copy, Paste, Select All | <kbd>Cmd</kbd> <kbd>X</kbd>, <kbd>Cmd</kbd> <kbd>C</kbd>, <kbd>Cmd</kbd> <kbd>V</kbd>, <kbd>Cmd</kbd> <kbd>A</kbd> |
 | View | Toggle Full Screen | <kbd>Ctrl</kbd> <kbd>Cmd</kbd> <kbd>F</kbd> |
 | Window | Minimize | <kbd>Cmd</kbd> <kbd>M</kbd> |
 | | Zoom | |
-| | Close Window | <kbd>Cmd</kbd> <kbd>W</kbd> |
+| | Close Window | <kbd>Cmd</kbd> <kbd>W</kbd>, once no tab is open |
 
-The app has no keys of its own beyond these and the UI's. Getman's tab
-keys use <kbd>Opt</kbd>, so <kbd>Cmd</kbd> <kbd>W</kbd> closes the
-window, not a tab.
+The app has no keys of its own beyond these and the UI's. While a tab is
+open, <kbd>Cmd</kbd> <kbd>W</kbd> closes the tab, not the window. After a
+click in the HTML or PDF preview of a response, which gets the keys
+instead, it closes the window; your tabs are there when you open the app
+again.
 
 ## Terminal UI
 

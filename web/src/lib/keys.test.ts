@@ -1,5 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { altDigit, matches } from "./keys";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { altDigit, CLOSE_TAB, closeKey, matches, SHORTCUTS } from "./keys";
 
 type Init = {
   key?: string;
@@ -125,5 +125,44 @@ describe.each([
   it("keeps brackets by their place where a letter sits there", () => {
     // Turkish F has Q on the key that QWERTY has as [.
     expect(match(alt("q", "BracketLeft", 81), "alt+[")).toBe(true);
+  });
+});
+
+describe("what Ctrl+W does", () => {
+  const press = { repeat: false, tab: true, dialog: false };
+
+  it("closes one tab for each press", () => {
+    expect(closeKey(press)).toEqual({ take: true, close: true });
+    expect(closeKey({ ...press, repeat: true })).toEqual({ take: true, close: false });
+  });
+
+  it("closes nothing behind a dialog", () => {
+    expect(closeKey({ ...press, dialog: true })).toEqual({ take: true, close: false });
+    expect(closeKey({ ...press, tab: false, dialog: true })).toEqual({ take: true, close: false });
+  });
+
+  it("is left to the window once no tab is open, unless held down", () => {
+    expect(closeKey({ ...press, tab: false })).toEqual({ take: false, close: false });
+    expect(closeKey({ repeat: true, tab: false, dialog: false }).take).toBe(true);
+  });
+});
+
+describe("the key shown for closing a tab", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it("is Alt+W in a browser, which keeps Ctrl+W", () => {
+    expect(CLOSE_TAB).toBe("alt+w");
+    expect(SHORTCUTS).toContainEqual({ combo: "alt+w", action: "Close the tab" });
+  });
+
+  it("is Ctrl+W in the desktop app", async () => {
+    vi.resetModules();
+    vi.stubGlobal("__TAURI_INTERNALS__", {});
+    const keys = await import("./keys");
+    expect(keys.CLOSE_TAB).toBe("mod+w");
+    expect(keys.SHORTCUTS).toContainEqual({ combo: "mod+w", action: "Close the tab" });
   });
 });
