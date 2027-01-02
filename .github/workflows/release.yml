@@ -11,10 +11,19 @@ name: Release
 # stale. With the TAURI_SIGNING_PRIVATE_KEY secret set, the installers'
 # update files are signed and latest.json, which the app reads to update
 # itself, is published too; without it a release has no update files.
+#
+# Started by hand, it is a test run: it builds the archives, installers,
+# phone apps and Flatpak bundles as a release does, keeps them as the run's
+# artifacts, and publishes nothing. The notes, checksums, latest.json and
+# package manifests are made only for a release. New tools on the runners can
+# break the builds, so try them before pushing a tag:
+#
+#   gh workflow run release.yml --ref main
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -89,7 +98,8 @@ jobs:
       - name: Package
         shell: bash
         run: |
-          name="getman-$GITHUB_REF_NAME-${{ matrix.target }}"
+          # A test run's branch can have a slash in its name.
+          name="getman-${GITHUB_REF_NAME//\//-}-${{ matrix.target }}"
           mkdir "$name"
           mkdir -p "$name/LICENSES"
           cp README.md LICENSE-MIT LICENSE-GPL THIRD_PARTY_NOTICES.md "$name/"
@@ -396,12 +406,22 @@ jobs:
         with:
           name: desktop-${{ matrix.target }}
           path: desktop
+      # A test run has no tag, so the bundle gets the version in Cargo.toml.
+      - id: version
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [ "$EVENT" != push ]; then
+            tag="v$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - id: bundle
         uses: ./.github/actions/flatpak
         with:
           arch: ${{ matrix.arch }}
           deb-dir: desktop
-          tag: ${{ github.ref_name }}
+          tag: ${{ steps.version.outputs.tag }}
       - uses: actions/upload-artifact@v7
         with:
           name: flatpak-${{ matrix.arch }}
@@ -415,7 +435,7 @@ jobs:
   release:
     name: Publish the release
     needs: [build, desktop, android, ios, flatpak]
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.desktop.result == 'success' }}
+    if: ${{ github.event_name == 'push' && !cancelled() && needs.build.result == 'success' && needs.desktop.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
