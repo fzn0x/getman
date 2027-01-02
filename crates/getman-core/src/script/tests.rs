@@ -376,6 +376,85 @@ fn an_interval_that_is_never_cleared_fails_the_script() {
 }
 
 #[test]
+fn a_microtask_that_throws_does_not_stop_the_ones_after_it() {
+    let output = pre(r"
+        const ran = [];
+        queueMicrotask(() => { ran.push(1); throw new Error('first'); });
+        queueMicrotask(() => { throw new Error('second'); });
+        queueMicrotask(() => ran.push(3));
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        gm.test('the rest ran', () => gm.expect(ran).to.eql([1, 3]));
+    ");
+    assert_eq!(output.tests.len(), 1);
+    assert_all_pass(&output);
+}
+
+#[test]
+fn promises_and_microtasks_that_never_end_are_stopped() {
+    let host = ScriptHost {
+        timeout: Duration::from_millis(200),
+        ..ScriptHost::default()
+    };
+    let mut scripts = vec![
+        "const again = () => queueMicrotask(again); again();".to_owned(),
+        "const again = () => { queueMicrotask(again); for (;;) {} }; queueMicrotask(again);".into(),
+        "gm.test('a', async () => { await null; for (;;) {} });".into(),
+        // Being stopped while waiting, or inside `new Promise`.
+        "try { await bru.sleep(60000); } catch {} gm.test('went on', () => {});".into(),
+        "gm.test('a', () => { try { bru.sleep(60000); } catch {} });".into(),
+        "gm.test('a', async () => { await null; await bru.sleep(60000); });".into(),
+        "setTimeout(() => bru.sleep(60000), 1);".into(),
+        "new Promise(() => { for (;;) {} }).catch(() => {});".into(),
+    ];
+    // The engine looks at the clock once in so many calls. Calls made first
+    // move the place in the chain where it does.
+    for calls in 0..6 {
+        scripts.push(format!(
+            "const f = () => 1; {} const p = () => Promise.resolve().then(p); p();",
+            "f();".repeat(calls)
+        ));
+    }
+    for code in scripts {
+        let started = Instant::now();
+        let output = run(&host, &script(&code), &input(Event::PreRequest));
+        assert!(started.elapsed() < Duration::from_secs(5), "{code}");
+        assert_eq!(
+            output.error.map(|e| e.message).as_deref(),
+            Some("the script ran longer than 0.2 s and was stopped"),
+            "{code}"
+        );
+        assert!(output.tests.iter().all(|t| !t.passed), "{code}");
+    }
+}
+
+#[test]
+fn running_out_of_memory_fails_the_script_and_its_test() {
+    const FILL: &str = "{ const a = []; for (;;) a.push(new ArrayBuffer(1 << 20)); }";
+    for code in [
+        format!("gm.test('a', async () => {{ await null; {FILL} }});"),
+        format!("gm.test('a', () => {FILL});"),
+        format!("await null; {FILL}"),
+    ] {
+        let output = pre(&code);
+        let message = output.error.map(|e| e.message).unwrap_or_default();
+        assert!(message.contains("out of memory"), "{code}: {message:?}");
+        assert!(output.tests.iter().all(|t| !t.passed), "{code}");
+    }
+}
+
+#[test]
+fn a_test_whose_promise_never_settles_fails() {
+    let output = pre("gm.test('a', () => new Promise(() => {})); gm.test('b', async () => {});");
+    assert!(output.error.is_none(), "{:?}", output.error);
+    assert!(!output.tests[0].passed);
+    assert_eq!(
+        output.tests[0].message.as_deref(),
+        Some("the test did not finish")
+    );
+    assert!(output.tests[1].passed && output.tests[1].message.is_none());
+}
+
+#[test]
 fn crypto_matches_known_vectors() {
     let output = post(
         r#"

@@ -403,7 +403,7 @@ fn run_engine(
                 .eval_with_options::<Promise<'_>, _>(source, options)
                 .catch(&ctx)
             {
-                Ok(promise) => settle(&ctx, &promise, &tick, &script.origin, host),
+                Ok(promise) => settle(&ctx, &promise, &tick, &script.origin, host, &deadline),
                 Err(caught) => Err(describe(&ctx, caught, &script.origin, host)),
             };
             if let Err(message) = outcome {
@@ -428,17 +428,33 @@ fn run_engine(
 
 /// Runs queued promise jobs and timers until the script's promise settles
 /// and nothing is left to do. A script whose timers fire more than
-/// [`MAX_TICKS`] times, such as an interval never cleared, fails.
+/// [`MAX_TICKS`] times, such as an interval never cleared, fails, and so does
+/// one whose job reached the time or memory limit.
 fn settle<'js>(
     ctx: &Ctx<'js>,
     promise: &Promise<'js>,
     tick: &Function<'js>,
     origin: &str,
     host: &ScriptHost,
+    deadline: &Cell<Instant>,
 ) -> Result<(), String> {
     let mut ticks = 0;
     loop {
-        while ctx.execute_pending_job() {}
+        // Each call stops at a job that throws, such as a `queueMicrotask`
+        // callback. The jobs after it still run, unless a limit stopped the
+        // job: no promise hears of that, and the job may have queued the next
+        // one already.
+        while let Err(job) = ctx.drain_jobs() {
+            if Instant::now() > deadline.get() {
+                return Err(ran_too_long(host));
+            }
+            if let Ok(value) = job.into_value(ctx)
+                && is_internal_error(&value)
+            {
+                let caught = CaughtError::from_error(ctx, ctx.throw(value));
+                return Err(describe(ctx, caught, origin, host));
+            }
+        }
         match tick.call::<_, bool>(()).catch(ctx) {
             Ok(true) => {}
             Ok(false) => break,
@@ -450,6 +466,11 @@ fn settle<'js>(
                 "the script's timers fired more than {MAX_TICKS} times, so it was stopped; clear an interval with clearInterval once it is done"
             ));
         }
+    }
+    // A promise made with `new Promise` can turn being stopped into a
+    // rejection, which the script may have handled.
+    if Instant::now() > deadline.get() {
+        return Err(ran_too_long(host));
     }
     match promise.state() {
         PromiseState::Resolved => Ok(()),
@@ -466,6 +487,23 @@ fn settle<'js>(
     }
 }
 
+/// Whether a value is the engine's own error, such as "out of memory", which
+/// `catch` in a script does not see.
+fn is_internal_error(value: &rquickjs::Value<'_>) -> bool {
+    value.as_object().is_some_and(|error| {
+        error
+            .get::<_, String>("name")
+            .is_ok_and(|name| name == "InternalError")
+    })
+}
+
+fn ran_too_long(host: &ScriptHost) -> String {
+    format!(
+        "the script ran longer than {} s and was stopped",
+        host.timeout.as_secs_f64()
+    )
+}
+
 /// One line describing a JavaScript error, with its line number.
 fn describe<'js>(
     ctx: &Ctx<'js>,
@@ -477,10 +515,7 @@ fn describe<'js>(
         CaughtError::Exception(exception) => {
             let message = exception.message().unwrap_or_default();
             if message == "interrupted" {
-                return format!(
-                    "the script ran longer than {} s and was stopped",
-                    host.timeout.as_secs_f64()
-                );
+                return ran_too_long(host);
             }
             let name: String = exception
                 .as_object()
@@ -574,7 +609,8 @@ fn natives<'js>(
     native.set(
         "sleep",
         // Never sleeps past the script's time limit: the script is stopped
-        // as if it had been interrupted there.
+        // as if it had been interrupted there, with the engine's own kind of
+        // error, which `catch` does not see.
         Function::new(ctx.clone(), move |ctx: Ctx<'_>, ms: f64| {
             let wanted = Duration::try_from_secs_f64(ms.clamp(0.0, 3_600_000.0) / 1000.0)
                 .unwrap_or_default();
@@ -583,7 +619,7 @@ fn natives<'js>(
                 .saturating_duration_since(Instant::now());
             std::thread::sleep(wanted.min(left));
             if wanted > left {
-                return Err(Exception::throw_message(&ctx, "interrupted"));
+                return Err(Exception::throw_internal(&ctx, "interrupted"));
             }
             Ok(())
         })?,
@@ -619,7 +655,7 @@ fn natives<'js>(
                                 serde_json::json!({ "response": ScriptResponse::from(&response) })
                             }
                             Ok(Err(e)) => serde_json::json!({ "error": e.to_string() }),
-                            Err(_) => return Err(Exception::throw_message(&ctx, "interrupted")),
+                            Err(_) => return Err(Exception::throw_internal(&ctx, "interrupted")),
                         }
                     }
                 };

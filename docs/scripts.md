@@ -156,7 +156,8 @@ gm.environment.set("lastId", gm.messages[gm.messages.length - 1].id);
 
 ## Tests
 
-`gm.test(name, fn)` records a test that passes unless `fn` throws.
+`gm.test(name, fn)` records a test that passes unless `fn` throws, or
+returns a promise that rejects or never settles.
 `gm.test.skip(name, fn)` records it as skipped. Async functions work.
 
 ```js
