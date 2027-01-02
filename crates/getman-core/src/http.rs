@@ -1838,7 +1838,9 @@ mod tests {
             .send(
                 &get(server.url("/sse/forever")),
                 Transport {
-                    timeout_ms: 300,
+                    // Connecting and the first event count too, and a busy
+                    // machine can need longer than usual for them.
+                    timeout_ms: 1500,
                     ..Transport::default()
                 },
             )

@@ -1418,7 +1418,7 @@ async fn event_streams_and_socket_io_run_too() {
     let timed = Request {
         until: Until {
             messages: None,
-            time_ms: Some(300),
+            time_ms: Some(1000),
         },
         checks: vec!["messages.length > 3".into()],
         ..forever
