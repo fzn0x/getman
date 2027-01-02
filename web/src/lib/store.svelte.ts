@@ -334,6 +334,8 @@ export interface EnvironmentsTab {
   kind: "environments";
   id: "environments";
   selected: string;
+  /** Whether the view has edits that are not saved; they live only there. */
+  unsaved: boolean;
 }
 
 export interface RunnerTab {
@@ -376,6 +378,7 @@ export function activeTab(): Tab | undefined {
 export function isDirty(tab: Tab): boolean {
   if (tab.kind === "request") return fingerprint(tab.draft) !== tab.saved;
   if (tab.kind === "folder") return JSON.stringify(tab.draft) !== tab.saved;
+  if (tab.kind === "environments") return tab.unsaved;
   return false;
 }
 
@@ -683,7 +686,12 @@ async function openSaved(saved: SavedTab, taken: Set<string>): Promise<Tab | nul
       return tab;
     }
     case "environments":
-      return { kind: "environments", id: "environments", selected: saved.selected };
+      return {
+        kind: "environments",
+        id: "environments",
+        selected: saved.selected,
+        unsaved: false,
+      };
     case "runner":
       return saved.target === "" || findNode(saved.target) ? runnerTab(saved.target) : null;
   }
@@ -879,7 +887,7 @@ export function openEnvironments(selected = ""): void {
     focusTab(existing.id);
     return;
   }
-  addTab({ kind: "environments", id: "environments", selected });
+  addTab({ kind: "environments", id: "environments", selected, unsaved: false });
 }
 
 export function openRunner(target: string): void {

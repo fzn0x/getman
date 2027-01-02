@@ -79,6 +79,13 @@
     void load(selected);
   });
 
+  // Closing the tab asks first while there are edits. Nothing has been read
+  // yet while `saved` is empty.
+  $effect(() => {
+    tab.unsaved = !loading && saved !== "" && dirty;
+    return () => (tab.unsaved = false);
+  });
+
   async function saveRows(): Promise<void> {
     const clean = rows.filter((row) => row.name.trim() !== "");
     try {

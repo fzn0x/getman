@@ -69,9 +69,12 @@
       if (ws.ready) void catchUp();
     };
     window.addEventListener("focus", onFocus);
-    // Unsaved drafts are kept for the next visit; warn only if they did not fit.
+    // Unsaved drafts are kept for the next visit; warn only if they did not
+    // fit, or about edited environments, which are not kept.
     const beforeUnload = (event: BeforeUnloadEvent) => {
-      if (!flushSession() && tabs.list.some(isDirty)) event.preventDefault();
+      const kept = flushSession();
+      const lost = tabs.list.some((tab) => (!kept || tab.kind === "environments") && isDirty(tab));
+      if (lost) event.preventDefault();
     };
     window.addEventListener("beforeunload", beforeUnload);
     return () => {
