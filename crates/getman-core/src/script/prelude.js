@@ -1212,15 +1212,21 @@
   }
 
   function test(name, fn) {
-    const result = { name: String(name), passed: true };
+    // Nothing below runs once a limit stops the test, so it starts as failed.
+    const result = { name: String(name), passed: false, message: "the test did not finish" };
     out.tests.push(result);
+    const pass = () => {
+      result.passed = true;
+      delete result.message;
+    };
     const fail = (error) => {
       result.passed = false;
       result.message = errorText(error);
     };
     try {
       const returned = typeof fn === "function" ? fn() : undefined;
-      if (returned && typeof returned.then === "function") returned.then(undefined, fail);
+      if (returned && typeof returned.then === "function") returned.then(pass, fail);
+      else pass();
     } catch (error) {
       fail(error);
     }

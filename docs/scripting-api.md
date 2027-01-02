@@ -291,7 +291,7 @@ the cookies the response stored. It is empty for gRPC requests.
 
 | Call | Returns | Does |
 | --- | --- | --- |
-| `gm.test(name, fn)` | `gm` | Runs `fn` and records a test that passes unless `fn` throws. When `fn` returns a promise, the test fails if the promise rejects |
+| `gm.test(name, fn)` | `gm` | Runs `fn` and records a test that passes unless `fn` throws. When `fn` returns a promise, the test fails if the promise rejects, or never settles: `the test did not finish` |
 | `gm.test.skip(name, fn?)` | `gm` | Records a skipped test. `fn` does not run |
 
 A failed test's message is the error's message, or the thrown value
@@ -749,5 +749,8 @@ request and `require` for the [modules](#modules) above.
 A script that runs too long fails with
 `the script ran longer than 10 s and was stopped`, with its own limit
 in place of 10. One that awaits a promise that never settles fails with
-`the script never finished`.
+`the script never finished`. `try` does not catch the time limit, which
+stops the script in a timer or a test too. One that runs out of memory
+usually fails with `InternalError: out of memory`, or with
+`Uncaught null` when no room is left for the error.
 See [Limits](scripts.md#limits) for how failures are reported.
