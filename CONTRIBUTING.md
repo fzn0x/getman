@@ -177,7 +177,11 @@ the crates, and keeps a screenshot of the app in the iOS simulator.
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`, which publishes
 the command-line archives, the desktop installers, the phone apps, the
-Flatpak bundles and `SHA256SUMS`. It reads these repository secrets:
+Flatpak bundles and `SHA256SUMS`. Before pushing a tag, try the builds
+with `gh workflow run release.yml --ref main`: that run builds all of these
+but the checksums, and publishes nothing.
+
+The workflow reads these repository secrets:
 
 | Secret | |
 | --- | --- |
