@@ -18,7 +18,7 @@
   import { whenSignedOut } from "./lib/api";
   import { consoleView, failedCount, toggleConsole } from "./lib/console.svelte";
   import { startDesktop } from "./lib/desktop.svelte";
-  import { altDigit, isMac, keyLabel, matches, typing } from "./lib/keys";
+  import { altDigit, closeKey, isMac, keyLabel, matches, typing } from "./lib/keys";
   import {
     activeTab,
     cancelSend,
@@ -69,9 +69,12 @@
       if (ws.ready) void catchUp();
     };
     window.addEventListener("focus", onFocus);
-    // Unsaved drafts are kept for the next visit; warn only if they did not fit.
+    // Unsaved drafts are kept for the next visit; warn only if they did not
+    // fit, or about edited environments, which are not kept.
     const beforeUnload = (event: BeforeUnloadEvent) => {
-      if (!flushSession() && tabs.list.some(isDirty)) event.preventDefault();
+      const kept = flushSession();
+      const lost = tabs.list.some((tab) => (!kept || tab.kind === "environments") && isDirty(tab));
+      if (lost) event.preventDefault();
     };
     window.addEventListener("beforeunload", beforeUnload);
     return () => {
@@ -88,9 +91,32 @@
     store("split", prefs.split);
   });
 
+  /** Closes a tab from the keyboard, with what its focused field holds. */
+  function closeByKey(id: string): void {
+    // Some fields write to the draft only when left, as a click on the tab's
+    // close button does.
+    const field = document.activeElement;
+    const typed = field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement;
+    if (typed) field.blur();
+    closeTab(id);
+    // The dialog that asks about unsaved changes gives the focus back to it.
+    if (typed) field.focus();
+  }
+
   function onKeydown(event: KeyboardEvent): void {
-    if (!ws.ready || dialogs.current) return;
+    if (!ws.ready) return;
     const current = activeTab();
+    if (matches(event, "mod+w")) {
+      const does = closeKey({
+        repeat: event.repeat,
+        tab: current !== undefined,
+        dialog: dialogs.current !== null,
+      });
+      if (does.take) event.preventDefault();
+      if (does.close && current) closeByKey(current.id);
+      return;
+    }
+    if (dialogs.current) return;
     const handle = (action: () => void) => {
       event.preventDefault();
       action();
@@ -108,7 +134,7 @@
     } else if (matches(event, "alt+n")) {
       handle(() => newRequest());
     } else if (matches(event, "alt+w")) {
-      if (current) handle(() => closeTab(current.id));
+      if (current) handle(() => closeByKey(current.id));
     } else if (matches(event, "alt+shift+t") || matches(event, "mod+shift+t")) {
       handle(() => void reopenClosedTab());
     } else if (matches(event, "alt+a")) {

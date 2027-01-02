@@ -172,7 +172,8 @@ On a Mac, <kbd>Cmd</kbd> takes the place of <kbd>Ctrl</kbd>, and
 lists every key. Tab and window
 keys use <kbd>Alt</kbd> because browsers keep <kbd>Ctrl</kbd> <kbd>N</kbd>,
 <kbd>Ctrl</kbd> <kbd>W</kbd> and <kbd>Ctrl</kbd> <kbd>Tab</kbd> for
-themselves.
+themselves. In the desktop app, <kbd>Ctrl</kbd> <kbd>W</kbd> closes the
+tab too.
 
 ## Next
 

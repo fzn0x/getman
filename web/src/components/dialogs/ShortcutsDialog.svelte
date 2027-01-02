@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { inDesktopApp } from "../../lib/desktop";
   import { keyLabel, SHORTCUTS } from "../../lib/keys";
-
-  const kept = ["mod+n", "mod+w"].map((combo) => keyLabel(combo).join("+"));
   import Dialog from "./Dialog.svelte";
+
+  const label = (combo: string) => keyLabel(combo).join("+");
 </script>
 
 <Dialog title="Keyboard shortcuts" width="520px">
@@ -25,8 +26,12 @@
       <dd><kbd>F2</kbd> <kbd>Del</kbd></dd>
     </dl>
     <p class="muted">
-      Tab and window keys use {keyLabel("alt")[0]} because the browser keeps {kept[0]},
-      {kept[1]} and Ctrl+Tab.
+      {#if inDesktopApp()}
+        {label("alt+w")} closes the tab too. Use it in a browser, which keeps {label("mod+w")} for itself.
+      {:else}
+        Tab and window keys use {label("alt")} because the browser keeps {label("mod+n")},
+        {label("mod+w")} and Ctrl+Tab.
+      {/if}
     </p>
   </div>
 </Dialog>

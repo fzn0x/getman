@@ -2,7 +2,7 @@
   import { overflowFade } from "../lib/actions";
   import { copyText } from "../lib/clipboard";
   import { methodClass, methodShort } from "../lib/format";
-  import { keyLabel } from "../lib/keys";
+  import { CLOSE_TAB, keyLabel } from "../lib/keys";
   import { requestMark } from "../lib/grpc";
   import { kindMark } from "../lib/realtime";
   import {
@@ -49,7 +49,7 @@
       {
         label: "Close",
         icon: "close",
-        hint: keyLabel("alt+w").join(" "),
+        hint: keyLabel(CLOSE_TAB).join(" "),
         action: () => closeTab(tab.id),
       },
       {
@@ -211,7 +211,7 @@
           aria-label={dirty
             ? `Close ${tabTitle(tab)}, which has unsaved changes`
             : `Close ${tabTitle(tab)}`}
-          title={dirty ? "Unsaved changes" : `Close (${keyLabel("alt+w").join(" ")})`}
+          title={dirty ? "Unsaved changes" : `Close (${keyLabel(CLOSE_TAB).join(" ")})`}
           onclick={() => closeTab(tab.id)}
         >
           <span class="mark"><Icon name={dirty ? "dot" : "close"} size={16} /></span>
