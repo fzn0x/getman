@@ -16,6 +16,20 @@ export function matches(event: KeyboardEvent, combo: string): boolean {
   if (isMac && !want.has("mod") && event.metaKey) return false;
   const pressed = event.key.toLowerCase();
   if (pressed === key) return true;
+  if (/^[a-z]$/.test(key)) {
+    // A Latin layout says which letter was meant, wherever the key sits: on
+    // AZERTY, Ctrl+Z is the key that QWERTY has as W.
+    if (/^[a-z]$/.test(pressed)) return false;
+    // Where the key types something else, such as a Cyrillic letter or one of
+    // Option's symbols, keyCode still has the letter the system gives the key.
+    if (event.keyCode >= 65 && event.keyCode <= 90) {
+      return event.keyCode === key.toUpperCase().charCodeAt(0);
+    }
+    // A comma, as Dvorak has where QWERTY has W, or an accented letter means
+    // itself. Alt is left out: Option types both on a Mac.
+    if (!event.altKey && !event.shiftKey && /^([!-~]|\p{Script=Latin})$/u.test(pressed))
+      return false;
+  }
   // Alt changes the character on some layouts, and Option on a Mac types a
   // symbol for digits and brackets; fall back to the key's code.
   const code = event.code.toLowerCase();
